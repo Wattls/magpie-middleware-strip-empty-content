@@ -20,5 +20,10 @@ function isEmptyUser(m, protocol) {
   if (c === "" || c == null) return true
   if (!Array.isArray(c)) return false
   if (c.length === 0) return true
+  // Tool results carry their payload inside the block, not in b.text/source, so
+  // an every() over content fields would drop them and orphan the matching
+  // tool_use (gateway then rewrites it as an "interrupted" turn).
+  if (protocol === "anthropic" && c.some((b) => b.type === "tool_result")) return false
+  if (protocol === "gemini" && c.some((b) => b.functionResponse)) return false
   return c.every((b) => !b.text && !b.image_url && !b.inlineData && !b.functionCall && !b.source)
 }
